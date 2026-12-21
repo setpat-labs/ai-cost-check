@@ -108,6 +108,8 @@ convert currencies, apply tiers, discounts or taxes, or settle charges.
 
 ## Kurzstart
 
+[English · Quickstart](#quickstart)
+
 Im Projektordner mit Python ab Version 3.10 offline ausführen
 
 ```sh
