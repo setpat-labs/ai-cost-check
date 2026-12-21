@@ -1,0 +1,12 @@
+{
+  "prices": [
+    {"model": "alpha", "rate": 0.125},
+    {"model": "beta", "rate": 0.01},
+    {"model": "demo", "rate": 0, "free": true}
+  ],
+  "usage": [
+    {"id": "u1", "model": "alpha", "units": 3, "cost": 0.375},
+    {"id": "u2", "model": "beta", "units": 9, "cost": 0.09},
+    {"id": "u3", "model": "demo", "units": 2, "cost": 0}
+  ]
+}
