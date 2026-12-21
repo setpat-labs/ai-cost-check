@@ -50,6 +50,37 @@ class Check(unittest.TestCase):
                       "usage[4].model", "usage[5].cost"):
             self.assertIn(field, err)
 
+    def test_documented_model_alias(self):
+        alias = "northstar-orbit-v1"
+        price = {"model": alias, "rate": 0.125}
+        row = {"id": "u1", "model": alias, "units": 3, "cost": 0.375}
+        for model, diagnostic in (
+            ("northstar/orbit.v1", "supply a valid label"),
+            ("northstar-orbit-v2", "unknown or invalid price, supply one valid rate"),
+        ):
+            with self.subTest(model=model):
+                out, err = self.check([price], [dict(row, model=model)], code=1)
+                self.assertEqual(out, "PARTIAL rows=1 covered=0 free=0 affected=1\n"
+                                      "subtotal recorded=0 calculated=0\n")
+                self.assertEqual(err, f"usage[1].model {diagnostic}\n")
+
+        out, err = self.check([price], [row], code=0)
+        self.assertEqual(out, "PASS rows=1 covered=1 free=0 affected=0\n"
+                              "total recorded=0.375 calculated=0.375\n")
+        self.assertEqual(err, "")
+
+    def test_readme_language_links(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        english_link = "[English · Quickstart](#quickstart)"
+        german_link = "[Deutsch · Kurzstart](#kurzstart)"
+        for heading in ("## Quickstart", "## Kurzstart"):
+            self.assertEqual(readme.splitlines().count(heading), 1)
+        navigation, _, body = readme.partition("\n## Quickstart\n")
+        self.assertIn(english_link, navigation)
+        self.assertIn(german_link, navigation)
+        _, _, german = body.partition("\n## Kurzstart\n")
+        self.assertIn(english_link, german)
+
     def test_cost_required_even_if_free(self):
         for price in (PRICE, FREE):
             for value in (None, False, -1, "0", "NaN", [], {}):
@@ -139,7 +170,7 @@ class Check(unittest.TestCase):
             self.check(prices=bad, code=2)
             self.check(usage=bad, code=2)
 
-    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires named pipes")
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "requires os.mkfifo to create a POSIX FIFO")
     def test_fifo_without_writer(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "canary.pipe"
